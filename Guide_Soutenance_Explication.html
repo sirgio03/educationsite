@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Guide de Soutenance - EduSimple</title>
+<style>
+    @page { size: A4; margin: 1.8cm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 10.5pt; line-height: 1.5; }
+    h1 { font-size: 16pt; border-bottom: 2px solid #000; padding-bottom: 4px; }
+    h2 { font-size: 12.5pt; margin-top: 16px; background: #eee; padding: 4px 8px; border-left: 4px solid #000; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5pt; }
+    th, td { border: 1px solid #000; padding: 6px; text-align: left; }
+    th { background: #e8e8e8; }
+    .box { border: 1px solid #000; padding: 10px; margin: 10px 0; background: #fafafa; }
+    code { font-family: "Courier New", monospace; background: #eee; padding: 1px 4px; }
+</style>
+</head>
+<body>
+
+<h1>Guide Rapide de Soutenance — EduSimple (5 Minutes)</h1>
+<p>Ce document résume <strong>exactement quoi dire et quoi montrer</strong> devant l'enseignant pour réussir la soutenance facilement, même avec un niveau de programmation moyen.</p>
+
+<h2>1. Comment lancer le projet devant le professeur</h2>
+<div class="box">
+    1. Ouvrir le dossier <code>elearning_simple</code> et double-cliquer sur <strong><code>lancer_projet.bat</code></strong>.<br>
+    2. Ouvrir le navigateur sur : <strong><code>http://127.0.0.1:8001</code></strong>.<br>
+    3. Sur la page de connexion, utiliser les 3 boutons de test rapides : <strong>Etudiant</strong>, <strong>Enseignant</strong>, <strong>Admin</strong> (mot de passe : <code>123456</code>).
+</div>
+
+<h2>2. Plan de démonstration en 4 étapes (3 minutes)</h2>
+<table>
+    <thead><tr><th>Étape</th><th>Compte à cliquer</th><th>Ce qu'il faut montrer et dire</th></tr></thead>
+    <tbody>
+        <tr>
+            <td><strong>1. Côté Étudiant</strong></td>
+            <td><code>etudiant@univ.dz</code></td>
+            <td>Montrer le catalogue : cliquer sur <em>« S'inscrire »</em> sur le cours BD-M2-03, ouvrir la leçon, répondre au Quiz (Option B) et montrer que la <strong>progression passe à 100%</strong> dans l'onglet <em>« 2. Ma Progression »</em>. Montrer aussi <em>« 3. Mes Devoirs »</em> (note 16.5/20) et <em>« 4. Forum Questions »</em>.</td>
+        </tr>
+        <tr>
+            <td><strong>2. Côté Enseignant</strong></td>
+            <td><code>prof@univ.dz</code></td>
+            <td>Cliquer sur <em>Deconnexion</em> puis <strong>Enseignant</strong>. Faire remarquer que le prof <strong>n'a pas de bouton « S'inscrire »</strong> (rôles bien séparés). Montrer : <em>1. Gestion des Cours</em> (création cours/leçon), <em>2. Liste des Etudiants</em> (ajout d'un étudiant), <em>3. Devoirs &amp; Notes</em> (noter Amina sur 20), et <em>4. Questions Etudiants</em> (répondre à la question sur K-Means).</td>
+        </tr>
+        <tr>
+            <td><strong>3. Côté Admin</strong></td>
+            <td><code>admin@univ.dz</code></td>
+            <td>Se connecter en <strong>Admin</strong> et montrer le tableau de bord global (nombre total d'étudiants, enseignants, cours, leçons et annuaire des comptes).</td>
+        </tr>
+        <tr>
+            <td><strong>4. Les Tests</strong></td>
+            <td>Terminal</td>
+            <td>Lancer <code>python -m pytest test_app.py -v</code> pour montrer les <strong>5 tests automatisés qui passent en vert</strong>.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>3. Ce que fait chaque fichier (si le prof demande le code)</h2>
+<ul>
+    <li><strong><code>database.py</code></strong> : Crée la base de données SQLite (<code>elearning.db</code>) avec 8 tables (users, courses, lessons, enrollments, quiz_results, assignments, submissions, messages) et insère les données de départ.</li>
+    <li><strong><code>app.py</code></strong> : C'est le backend Python (FastAPI). Il reçoit les requêtes HTTP du navigateur, vérifie le token et le rôle (<code>require_roles</code>), lit/écrit dans SQLite et renvoie du JSON.</li>
+    <li><strong><code>static/index.html</code> &amp; <code>style.css</code></strong> : La structure de la page web et le style simple en noir et blanc.</li>
+    <li><strong><code>static/script.js</code></strong> : Le code JavaScript qui appelle le backend avec <code>fetch()</code> et affiche les tableaux selon le rôle connecté.</li>
+</ul>
+
+<h2>4. Questions fréquentes du professeur &amp; Réponses simples</h2>
+<table>
+    <thead><tr><th>Question possible du jury</th><th>Réponse simple et exacte à donner</th></tr></thead>
+    <tbody>
+        <tr>
+            <td><strong>Pourquoi SQLite et pas MySQL ?</strong></td>
+            <td>SQLite est léger, intégré à Python, ne nécessite aucun serveur externe et supporte les clés étrangères SQL standard (3NF).</td>
+        </tr>
+        <tr>
+            <td><strong>Comment gérez-vous la sécurité des rôles ?</strong></td>
+            <td>Les mots de passe sont hachés en SHA-256. Après connexion, le serveur génère un token. Chaque route sensible utilise <code>require_roles(...)</code> côté serveur, qui renvoie une erreur <strong>403 Forbidden</strong> si un étudiant tente de créer un cours ou si un prof tente de s'inscrire comme étudiant.</td>
+        </tr>
+        <tr>
+            <td><strong>Comment est calculée la progression ?</strong></td>
+            <td>À chaque quiz réussi, on enregistre le résultat dans <code>quiz_results</code>, puis on divise le nombre de leçons réussies par le nombre total de leçons du cours : <code>(reussis / total) * 100</code>.</td>
+        </tr>
+        <tr>
+            <td><strong>Pourquoi un design aussi simple en noir et blanc ?</strong></td>
+            <td>Pour privilégier la clarté fonctionnelle, la lisibilité des données et garder un code CSS/HTML pur facile à maintenir sans framework lourd.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
